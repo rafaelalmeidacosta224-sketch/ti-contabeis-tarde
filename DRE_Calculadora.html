@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora DRE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0eeea;
+    --border: #dedad4;
+    --border2: #c8c3bb;
+    --text: #1a1814;
+    --text2: #6b6760;
+    --text3: #a09c97;
+    --green: #1a6b4a;
+    --green-bg: #eaf4ef;
+    --red: #b83232;
+    --red-bg: #faeaea;
+    --blue: #1a4a8a;
+    --blue-bg: #eaf0fa;
+    --accent: #2d5a3d;
+    --accent-light: #e8f0eb;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Header */
+  .header {
+    background: var(--text);
+    color: var(--bg);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .header-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    background: rgba(255,255,255,0.12);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.05em;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn-ghost {
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .btn-export {
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 6px 16px;
+    border-radius: 6px;
+    border: none;
+    background: #fff;
+    color: var(--text);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-export:hover { background: #e8e8e8; }
+
+  /* Main layout */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Empresa info */
+  .empresa-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .field-group {}
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 4px;
+  }
+  .field-input {
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    border-bottom: 1.5px solid var(--border);
+    padding: 4px 0;
+    transition: border-color .15s;
+  }
+  .field-input:focus { border-color: var(--accent); }
+  .field-input::placeholder { color: var(--text3); font-weight: 400; }
+  select.field-input { cursor: pointer; }
+
+  /* Summary cards */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+  .sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .sum-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--border);
+  }
+  .sum-card.positive::before { background: var(--green); }
+  .sum-card.negative::before { background: var(--red); }
+  .sum-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .sum-value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .sum-value.pos { color: var(--green); }
+  .sum-value.neg { color: var(--red); }
+  .sum-pct {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* DRE Section */
+  .sec {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: box-shadow .15s;
+  }
+  .sec:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface);
+    transition: background .15s;
+  }
+  .sec-head:hover { background: var(--surface2); }
+
+  .sec-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sec-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .sec-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .sec-head-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sec-tot {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .sec-tot.pos { color: var(--green); }
+  .sec-tot.neg { color: var(--red); }
+  .sec-pct-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    background: var(--surface2);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .chevron {
+    font-size: 10px;
+    color: var(--text3);
+    transition: transform .2s;
+  }
+  .collapsed .chevron { transform: rotate(-90deg); }
+  .collapsed .sec-body { display: none; }
+
+  .sec-body {
+    border-top: 1px solid var(--border);
+    padding: 0 0 8px;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 1fr 140px 52px 28px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background .1s;
+  }
+  .item-row:last-of-type { border-bottom: none; }
+  .item-row:hover { background: var(--surface2); }
+
+  .item-nome {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text);
+    border: none;
+    background: transparent;
+    outline: none;
+    width: 100%;
+    cursor: text;
+  }
+  .item-nome:focus { color: var(--accent); border-bottom: 1px dashed var(--accent); }
+
+  .item-valor {
+    font-family: var(--mono);
+    font-size: 13px;
+    text-align: right;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 5px;
+    padding: 4px 8px;
+    color: var(--text);
+    outline: none;
+    width: 100%;
+    transition: border-color .15s, background .15s;
+  }
+  .item-valor:focus {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+  .item-valor::placeholder { color: var(--text3); }
+
+  .item-pct {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-align: right;
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 14px;
+    padding: 2px;
+    border-radius: 4px;
+    line-height: 1;
+    transition: color .15s, background .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+  }
+  .del-btn:hover { color: var(--red); background: var(--red-bg); }
+
+  .add-row {
+    padding: 8px 16px 2px;
+  }
+  .add-btn {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--text3);
+    background: none;
+    border: 1px dashed var(--border2);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .add-btn:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-light); }
+
+  /* Dividers */
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    margin: 4px 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .divider-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text2);
+  }
+  .divider-icon { font-size: 14px; }
+  .divider-val {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .divider-val.pos { color: var(--green); }
+  .divider-val.neg { color: var(--red); }
+
+  /* Final result */
+  .resultado-final {
+    background: var(--text);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .res-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: .6;
+    margin-bottom: 6px;
+  }
+  .res-val {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .res-val.pos { color: #5dca9e; }
+  .res-val.neg { color: #f09595; }
+  .res-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.2);
+  }
+  .res-badge.pos { background: rgba(93,202,158,.15); color: #5dca9e; border-color: rgba(93,202,158,.3); }
+  .res-badge.neg { background: rgba(240,149,149,.15); color: #f09595; border-color: rgba(240,149,149,.3); }
+
+  /* Margem líquida */
+  .margem-info {
+    text-align: right;
+  }
+  .margem-label { font-size: 11px; opacity: .5; margin-bottom: 4px; }
+  .margem-val { font-family: var(--mono); font-size: 18px; font-weight: 500; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .empresa-bar { grid-template-columns: 1fr; }
+    .summary { grid-template-columns: 1fr; }
+    .header { padding: 1rem; }
+    .main { padding: 1rem 1rem 3rem; }
+    .resultado-final { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .item-row { grid-template-columns: 1fr 110px 40px 24px; }
+  }
+
+  /* Print */
+  @media print {
+    .header-actions, .add-btn, .del-btn, .btn-ghost { display: none !important; }
+    .sec { break-inside: avoid; }
+    body { background: white; }
+  }
+
+  /* Tooltip */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    background: var(--text);
+    color: #fff;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Transition */
+  .sec-body { transition: opacity .15s; }
+  .collapsed .sec-body { opacity: 0; display: none; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <span class="header-title">DRE — Demonstração do Resultado</span>
+    <span class="header-tag">v2.0</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-ghost" onclick="limparTudo()" title="Apagar todos os dados">Limpar</button>
+    <button class="btn-ghost" onclick="imprimirPagina()">Imprimir</button>
+    <button class="btn-export" onclick="exportarCSV()">Exportar CSV</button>
+    <button class="btn-export" onclick="exportarTXT()">Exportar relatório</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Empresa -->
+  <div class="empresa-bar">
+    <div class="field-group">
+      <div class="field-label">Empresa</div>
+      <input type="text" class="field-input" id="empresa" placeholder="Nome da empresa" oninput="salvar()">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Período de referência</div>
+      <input type="text" class="field-input" id="periodo" placeholder="Ex: Jan — Dez 2024" oninput="salvar()">
+    </div>
+    <div class="field-group">
+      <div class="field-label">Moeda</div>
+      <select class="field-input" id="moeda" onchange="renderAll()">
+        <option value="BRL">R$ — Real</option>
+        <option value="USD">$ — Dólar</option>
+        <option value="EUR">€ — Euro</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Resumo -->
+  <div class="summary">
+    <div class="sum-card" id="card-rl">
+      <div class="sum-label">Receita líquida</div>
+      <div class="sum-value" id="val-rl">R$ 0,00</div>
+      <div class="sum-pct" id="pct-rl">— da receita bruta</div>
+    </div>
+    <div class="sum-card" id="card-lb">
+      <div class="sum-label">Lucro bruto</div>
+      <div class="sum-value" id="val-lb">R$ 0,00</div>
+      <div class="sum-pct" id="pct-lb">margem bruta: 0%</div>
+    </div>
+    <div class="sum-card" id="card-ll">
+      <div class="sum-label">Lucro líquido</div>
+      <div class="sum-value" id="val-ll">R$ 0,00</div>
+      <div class="sum-pct" id="pct-ll">margem líquida: 0%</div>
+    </div>
+  </div>
+
+  <!-- Seções DRE -->
+  <div id="dre-container"></div>
+
+  <!-- Resultado final -->
+  <div class="resultado-final" id="resultado-final">
+    <div>
+      <div class="res-label">Lucro líquido do exercício</div>
+      <div class="res-val" id="res-val">R$ 0,00</div>
+    </div>
+    <div class="margem-info">
+      <div class="margem-label">Margem líquida</div>
+      <div class="margem-val" id="res-margem" style="color: rgba(255,255,255,.5)">—</div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  Calculadora DRE — os dados são salvos automaticamente no seu navegador &nbsp;·&nbsp; Para compartilhar, envie este arquivo HTML
+</footer>
+
+<script>
+const STORAGE_KEY = 'dre_app_v3';
+
+const SECS_DEFAULT = () => ([
+  { id:'receita', label:'Receita bruta', cor:'#1a6b4a', tipo:'positivo',
+    itens:[{nome:'Vendas de produtos',valor:''},{nome:'Prestação de serviços',valor:''}]},
+  { id:'deducoes', label:'Deduções da receita', cor:'#b83232', tipo:'negativo',
+    itens:[{nome:'Impostos sobre vendas (ICMS, ISS, PIS, COFINS)',valor:''},{nome:'Devoluções e abatimentos',valor:''}]},
+  { id:'cmv', label:'Custo das mercadorias / serviços vendidos', cor:'#b83232', tipo:'negativo',
+    itens:[{nome:'CMV / CPV',valor:''}]},
+  { id:'despop', label:'Despesas operacionais', cor:'#b83232', tipo:'negativo',
+    itens:[{nome:'Despesas com pessoal',valor:''},{nome:'Aluguel e ocupação',valor:''},{nome:'Marketing e publicidade',valor:''},{nome:'Despesas administrativas',valor:''}]},
+  { id:'outras', label:'Outras receitas e despesas', cor:'#1a4a8a', tipo:'livre',
+    itens:[{nome:'Receitas financeiras',valor:''},{nome:'Despesas financeiras',valor:''},{nome:'Resultado não operacional',valor:''}]},
+  { id:'ir', label:'Impostos sobre o lucro', cor:'#b83232', tipo:'negativo',
+    itens:[{nome:'IRPJ',valor:''},{nome:'CSLL',valor:''}]}
+]);
+
+let secs = [];
+
+function carregar() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (s) {
+      const parsed = JSON.parse(s);
+      secs = parsed.secs || SECS_DEFAULT();
+      document.getElementById('empresa').value = parsed.empresa || '';
+      document.getElementById('periodo').value = parsed.periodo || '';
+      document.getElementById('moeda').value = parsed.moeda || 'BRL';
+    } else {
+      secs = SECS_DEFAULT();
+    }
+  } catch(e) { secs = SECS_DEFAULT(); }
+}
+
+function salvar() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      secs,
+      empresa: document.getElementById('empresa').value,
+      periodo: document.getElementById('periodo').value,
+      moeda: document.getElementById('moeda').value
+    }));
+  } catch(e) {}
+}
+
+function getSym() {
+  const m = document.getElementById('moeda').value;
+  return m==='BRL'?'R$':m==='USD'?'$':'€';
+}
+
+function fmtNum(v) {
+  const sym = getSym();
+  const moeda = document.getElementById('moeda').value;
+  const abs = Math.abs(v);
+  if (moeda === 'BRL') {
+    return (v < 0 ? '(' : '') + sym + ' ' + abs.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}) + (v < 0 ? ')' : '');
+  }
+  return (v < 0 ? '(' : '') + sym + ' ' + abs.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + (v < 0 ? ')' : '');
+}
+
+function totSec(s) {
+  return s.itens.reduce((a,i) => a + (parseFloat(String(i.valor).replace(',','.')) || 0), 0);
+}
+
+function calc() {
+  const r  = totSec(secs.find(s=>s.id==='receita'));
+  const d  = totSec(secs.find(s=>s.id==='deducoes'));
+  const c  = totSec(secs.find(s=>s.id==='cmv'));
+  const op = totSec(secs.find(s=>s.id==='despop'));
+  const ou = totSec(secs.find(s=>s.id==='outras'));
+  const ir = totSec(secs.find(s=>s.id==='ir'));
+  const rl    = r - d;
+  const lb    = rl - c;
+  const lo    = lb - op;
+  const antes = lo + ou;
+  const ll    = antes - ir;
+  return {r,d,c,op,ou,ir,rl,lb,lo,antes,ll};
+}
+
+function pct(v, base) {
+  if (!base) return '0,0%';
+  return ((v/base)*100).toFixed(1).replace('.',',') + '%';
+}
+
+function colorClass(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
+
+function atualizarSummary() {
+  const cv = calc();
+  const sym = getSym();
+
+  const setCard = (id, val, txt, cardId, extra) => {
+    const el = document.getElementById(id);
+    el.textContent = fmtNum(val);
+    el.className = 'sum-value ' + colorClass(val);
+    document.getElementById(txt).textContent = extra;
+    const card = document.getElementById(cardId);
+    card.className = 'sum-card ' + (val > 0 ? 'positive' : val < 0 ? 'negative' : '');
+  };
+
+  setCard('val-rl','','pct-rl','card-rl','');
+  setCard('val-lb','','pct-lb','card-lb','');
+  setCard('val-ll','','pct-ll','card-ll','');
+
+  document.getElementById('val-rl').textContent = fmtNum(cv.rl);
+  document.getElementById('val-rl').className = 'sum-value ' + colorClass(cv.rl);
+  document.getElementById('pct-rl').textContent = pct(cv.rl, cv.r) + ' da receita bruta';
+  document.getElementById('card-rl').className = 'sum-card ' + (cv.rl > 0 ? 'positive' : cv.rl < 0 ? 'negative' : '');
+
+  document.getElementById('val-lb').textContent = fmtNum(cv.lb);
+  document.getElementById('val-lb').className = 'sum-value ' + colorClass(cv.lb);
+  document.getElementById('pct-lb').textContent = 'margem bruta: ' + pct(cv.lb, cv.r);
+  document.getElementById('card-lb').className = 'sum-card ' + (cv.lb > 0 ? 'positive' : cv.lb < 0 ? 'negative' : '');
+
+  document.getElementById('val-ll').textContent = fmtNum(cv.ll);
+  document.getElementById('val-ll').className = 'sum-value ' + colorClass(cv.ll);
+  document.getElementById('pct-ll').textContent = 'margem líquida: ' + pct(cv.ll, cv.r);
+  document.getElementById('card-ll').className = 'sum-card ' + (cv.ll > 0 ? 'positive' : cv.ll < 0 ? 'negative' : '');
+
+  const rv = document.getElementById('res-val');
+  rv.textContent = fmtNum(cv.ll);
+  rv.className = 'res-val ' + colorClass(cv.ll);
+
+  const rm = document.getElementById('res-margem');
+  if (cv.r) {
+    rm.textContent = pct(cv.ll, cv.r);
+    rm.style.color = cv.ll >= 0 ? '#5dca9e' : '#f09595';
+  } else {
+    rm.textContent = '—';
+    rm.style.color = 'rgba(255,255,255,.4)';
+  }
+}
+
+function atualizarDividers() {
+  const cv = calc();
+  const divs = {
+    'div-rl': cv.rl,
+    'div-lb': cv.lb,
+    'div-lo': cv.lo,
+    'div-antes': cv.antes,
+  };
+  Object.entries(divs).forEach(([id,val]) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.textContent = fmtNum(val);
+      el.className = 'divider-val ' + colorClass(val);
+    }
+  });
+  atualizarSummary();
+}
+
+function atualizarSecTotals() {
+  const cv = calc();
+  secs.forEach((sec, si) => {
+    const tot = totSec(sec);
+    const el = document.getElementById('sec-tot-' + si);
+    if (el) {
+      el.textContent = fmtNum(tot);
+      el.className = 'sec-tot ' + (sec.tipo==='negativo' && tot > 0 ? 'neg' : colorClass(tot));
+    }
+    const pe = document.getElementById('sec-pct-' + si);
+    if (pe && cv.r) {
+      pe.textContent = pct(tot, cv.r);
+    } else if (pe) {
+      pe.textContent = '—';
+    }
+    sec.itens.forEach((it, ii) => {
+      const pe2 = document.getElementById('pct-'+si+'-'+ii);
+      if (pe2) {
+        const v = parseFloat(String(it.valor).replace(',','.')) || 0;
+        pe2.textContent = cv.r ? pct(v, cv.r) : '—';
+      }
+    });
+  });
+  atualizarDividers();
+}
+
+function onValorInput(si, ii, v) {
+  secs[si].itens[ii].valor = v;
+  salvar();
+  atualizarSecTotals();
+}
+
+function onNomeChange(si, ii, v) {
+  secs[si].itens[ii].nome = v;
+  salvar();
+}
+
+function addItem(si) {
+  secs[si].itens.push({nome:'Nova linha', valor:''});
+  salvar();
+  renderAll();
+}
+
+function delItem(si, ii) {
+  if (secs[si].itens.length <= 1) return;
+  secs[si].itens.splice(ii, 1);
+  salvar();
+  renderAll();
+}
+
+function toggleSec(si) {
+  const el = document.getElementById('sec-' + si);
+  el.classList.toggle('collapsed');
+}
+
+function renderDivider(id, label, icon) {
+  return `<div class="divider">
+    <div class="divider-left"><span class="divider-icon">${icon}</span>${label}</div>
+    <div class="divider-val" id="${id}">R$ 0,00</div>
+  </div>`;
+}
+
+function renderSec(sec, si) {
+  const tot = totSec(sec);
+  const cv = calc();
+  const pctTot = cv.r ? pct(tot, cv.r) : '—';
+  const totClass = sec.tipo==='negativo' && tot > 0 ? 'neg' : colorClass(tot);
+
+  const itensHtml = sec.itens.map((it, ii) => {
+    const v = parseFloat(String(it.valor).replace(',','.')) || 0;
+    const p = cv.r ? pct(v, cv.r) : '—';
+    return `<div class="item-row" id="row-${si}-${ii}">
+      <input type="text" class="item-nome" value="${escHtml(it.nome)}"
+        onchange="onNomeChange(${si},${ii},this.value)"
+        placeholder="Descrição">
+      <input type="number" class="item-valor" value="${it.valor}"
+        oninput="onValorInput(${si},${ii},this.value)"
+        placeholder="0,00" min="0" step="0.01">
+      <div class="item-pct" id="pct-${si}-${ii}">${p}</div>
+      <button class="del-btn" onclick="delItem(${si},${ii})" title="Remover linha" data-tip="remover">×</button>
+    </div>`;
+  }).join('');
+
+  return `<div class="sec" id="sec-${si}">
+    <div class="sec-head" onclick="toggleSec(${si})">
+      <div class="sec-head-left">
+        <div class="sec-dot" style="background:${sec.cor}"></div>
+        <span class="sec-name">${sec.label}</span>
+      </div>
+      <div class="sec-head-right">
+        <span class="sec-pct-badge" id="sec-pct-${si}">${pctTot}</span>
+        <span class="sec-tot ${totClass}" id="sec-tot-${si}">${fmtNum(tot)}</span>
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="sec-body">
+      ${itensHtml}
+      <div class="add-row">
+        <button class="add-btn" onclick="addItem(${si})">+ adicionar linha</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderAll() {
+  salvar();
+  const container = document.getElementById('dre-container');
+  let html = '';
+  secs.forEach((sec, si) => {
+    html += renderSec(sec, si);
+    if (sec.id === 'deducoes') html += renderDivider('div-rl','Receita líquida','=');
+    if (sec.id === 'cmv')     html += renderDivider('div-lb','Lucro bruto','=');
+    if (sec.id === 'despop')  html += renderDivider('div-lo','Lucro operacional','=');
+    if (sec.id === 'outras')  html += renderDivider('div-antes','Lucro antes dos impostos','=');
+  });
+  container.innerHTML = html;
+  atualizarSecTotals();
+}
+
+function limparTudo() {
+  if (!confirm('Deseja apagar todos os dados? Esta ação não pode ser desfeita.')) return;
+  secs = SECS_DEFAULT();
+  document.getElementById('empresa').value = '';
+  document.getElementById('periodo').value = '';
+  salvar();
+  renderAll();
+}
+
+function imprimirPagina() { window.print(); }
+
+function exportarTXT() {
+  const cv = calc();
+  const emp = document.getElementById('empresa').value || 'Empresa';
+  const per = document.getElementById('periodo').value || 'Período';
+  const sym = getSym();
+  const sep = '─'.repeat(58);
+  const linha = (l, v) => l.padEnd(38) + String(fmtNum(v)).padStart(18);
+
+  let txt = `DEMONSTRAÇÃO DO RESULTADO DO EXERCÍCIO\n`;
+  txt += `${emp} | ${per}\n${sep}\n\n`;
+
+  secs.forEach(sec => {
+    txt += `${sec.label.toUpperCase()}\n`;
+    sec.itens.forEach(it => {
+      const v = parseFloat(String(it.valor).replace(',','.')) || 0;
+      txt += `  ${linha(it.nome, v)}\n`;
+    });
+    txt += '\n';
+    if (sec.id==='deducoes') txt += `${sep}\n${linha('= RECEITA LÍQUIDA', cv.rl)}\n${sep}\n\n`;
+    if (sec.id==='cmv')     txt += `${sep}\n${linha('= LUCRO BRUTO', cv.lb)}\n${sep}\n\n`;
+    if (sec.id==='despop')  txt += `${sep}\n${linha('= LUCRO OPERACIONAL', cv.lo)}\n${sep}\n\n`;
+    if (sec.id==='outras')  txt += `${sep}\n${linha('= LUCRO ANTES DO IR', cv.antes)}\n${sep}\n\n`;
+  });
+
+  txt += `${'═'.repeat(58)}\n`;
+  txt += `${linha('LUCRO LÍQUIDO DO EXERCÍCIO', cv.ll)}\n`;
+  txt += `${'═'.repeat(58)}\n\n`;
+  txt += `Margem bruta:    ${pct(cv.lb, cv.r)}\n`;
+  txt += `Margem operacional: ${pct(cv.lo, cv.r)}\n`;
+  txt += `Margem líquida:  ${pct(cv.ll, cv.r)}\n`;
+
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  dl(blob, `DRE_${emp.replace(/\s+/g,'_')}.txt`);
+}
+
+function exportarCSV() {
+  const cv = calc();
+  const emp = document.getElementById('empresa').value || 'Empresa';
+  const per = document.getElementById('periodo').value || 'Período';
+  let csv = `Empresa,${emp}\nPeríodo,${per}\n\n`;
+  csv += `Seção,Descrição,Valor,% Receita Bruta\n`;
+
+  secs.forEach(sec => {
+    sec.itens.forEach(it => {
+      const v = parseFloat(String(it.valor).replace(',','.')) || 0;
+      const p = cv.r ? ((v/cv.r)*100).toFixed(2) : '0';
+      csv += `"${sec.label}","${it.nome}",${v.toFixed(2)},${p}%\n`;
+    });
+  });
+
+  csv += `\nResumo,Valor\n`;
+  csv += `Receita Bruta,${cv.r.toFixed(2)}\n`;
+  csv += `Receita Líquida,${cv.rl.toFixed(2)}\n`;
+  csv += `Lucro Bruto,${cv.lb.toFixed(2)}\n`;
+  csv += `Lucro Operacional,${cv.lo.toFixed(2)}\n`;
+  csv += `Lucro Antes IR,${cv.antes.toFixed(2)}\n`;
+  csv += `Lucro Líquido,${cv.ll.toFixed(2)}\n`;
+
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  dl(blob, `DRE_${emp.replace(/\s+/g,'_')}.csv`);
+}
+
+function dl(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Init
+carregar();
+renderAll();
+</script>
+</body>
+</html>
